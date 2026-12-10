@@ -189,7 +189,12 @@
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model.Designer.cs</LastGenOutput>
     </EntityDeploy>
-    <None Include="docs\Блок-схема.drawio" />
+    <None Include="docs\24 РКБД Хачатрян.pdf" />
+    <None Include="docs\24 ТестовыеСценарии Хачатрян.docx" />
+    <None Include="docs\24 ТестовыеСценарии Хачатрян.pdf" />
+    <None Include="docs\user 24.bak" />
+    <None Include="docs\Блок-схема.pdf.drawio.pdf" />
+    <None Include="docs\ДиаграммаПрецедентов Хачатрян.drawio.pdf" />
     <None Include="Model.edmx.diagram">
       <DependentUpon>Model.edmx</DependentUpon>
     </None>
