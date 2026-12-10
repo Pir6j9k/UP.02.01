@@ -1,0 +1,5 @@
+﻿Background - #FFFFFF
+Second background - #6A5ACD
+Acsent background - #4B0082
+Discount background - #483D8B
+Font - arial

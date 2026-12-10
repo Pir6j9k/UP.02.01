@@ -1,0 +1,23 @@
+﻿<Window x:Class="UP02.pages.AuthWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UP02.pages"
+        mc:Ignorable="d"
+        Title="Авторизация" Height="450" Width="800">
+    <Grid>
+        <StackPanel Style="{StaticResource SPCenter}">
+            
+            <TextBlock Text="Авторизация" Style="{StaticResource Center}"/>
+            <TextBlock Text="Логин" Style="{StaticResource DefaultTb}"/>
+            <TextBox x:Name="LoginTbx" />
+            <TextBlock Text="Пароль" Style="{StaticResource DefaultTb}"/>
+            <PasswordBox x:Name="PassPB"/>
+            <StackPanel Orientation="Horizontal" Style="{StaticResource SPCenter}">
+                <Button x:Name="GuestBtn" Content="Гость" Click="GuestBtn_Click"/>
+                <Button x:Name="LoginBtn" Content="Войти" Click="LoginBtn_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
