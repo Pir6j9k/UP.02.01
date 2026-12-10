@@ -163,7 +163,7 @@ namespace UP02.pages
         {
             try
             {
-                var order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
+                Purchase order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId);
 
                 if (order == null)
                 {
@@ -171,30 +171,46 @@ namespace UP02.pages
                     return;
                 }
 
-                if (MessageBox.Show("Вы действительно хотите удалить заказ?", "Подтверждение",MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                MessageBoxResult result = MessageBox.Show("Вы действительно хотите удалить заказ?", "Удаление заказа", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+                if (result != MessageBoxResult.Yes)
                     return;
 
-                var items = Core.DB.PurchaseItems.Where(i => i.PurchaseID == order.PurchaseID).ToList();
+                var items = Core.DB.PurchaseItems
+                    .Where(p => p.PurchaseID == _purchaseId)
+                    .ToList();
 
                 foreach (PurchaseItem item in items)
                 {
                     Core.DB.PurchaseItems.Remove(item);
                 }
-
                 Core.DB.Purchases.Remove(order);
 
                 Core.DB.SaveChanges();
 
                 MessageBox.Show("Заказ успешно удалён.");
 
-                NavigationService.GoBack();
+
+                ReturnToOrders();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show("Ошибка удаления: " + ex.Message);
             }
         }
+        private void ReturnToOrders()
+        {
+            MainWindow mainWindow = Window.GetWindow(this) as MainWindow;
 
+            if (mainWindow != null)
+            {
+                mainWindow.Navigate(new OrdersPage());
+            }
+            else
+            {
+                MessageBox.Show("Не удалось открыть список заказов.");
+            }
+        }
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
             if (NavigationService.CanGoBack)

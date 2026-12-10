@@ -207,6 +207,19 @@ namespace UP02.pages
             }
         }
 
+        private void ReturnToCatalog()
+        {
+            MainWindow mainWindow = Window.GetWindow(this) as MainWindow;
+
+            if (mainWindow != null)
+            {
+                mainWindow.Navigate(new CatalogPage());
+            }
+            else
+            {
+                MessageBox.Show("Не удалось открыть каталог.");
+            }
+        }
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -236,7 +249,7 @@ namespace UP02.pages
                     File.Delete(photoPath);
 
                 MessageBox.Show("Товар удалён.");
-                NavigationService.GoBack();
+                ReturnToCatalog();
             }
             catch (Exception ex)
             {

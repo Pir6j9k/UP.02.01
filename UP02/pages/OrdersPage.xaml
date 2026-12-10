@@ -14,26 +14,16 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="Заказы"
-                       FontSize="26"
-                       FontWeight="Bold"
-                       VerticalAlignment="Center"/>
+        <DockPanel Grid.Row="0" Margin="5">
+            <TextBlock Text="Заказы" Style="{StaticResource Center}"/>
 
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                <Button x:Name="AddOrderButton"
-                        Content="Добавить заказ"
-                        Padding="15,7"
-                        Margin="0,0,10,0"
-                        Click="AddOrderButton_Click"/>
-
-                <Button Content="Назад"
-                        Padding="15,7"
-                        Click="BackButton_Click"/>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                <Button x:Name="AddOrderButton" Content="Добавить заказ"  Click="AddOrderButton_Click"/>
+                <Button Content="Назад" Click="BackButton_Click"/>
             </StackPanel>
         </DockPanel>
 
-        <ListBox x:Name="OrdersListBox" Grid.Row="1" SelectionMode="Single" SelectionChanged="OrdersListBox_SelectionChanged" d:ItemsSource="{d:SampleData ItemCount=5}">
+        <ListBox x:Name="OrdersListBox" Grid.Row="1" SelectedValuePath="PurchaseID" SelectionMode="Single" SelectionChanged="OrdersListBox_SelectionChanged" d:ItemsSource="{d:SampleData ItemCount=5}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border Style="{StaticResource ListBrd}" >
@@ -43,31 +33,17 @@
                                 <ColumnDefinition Width="110"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0"
-                                    BorderBrush="Black"
-                                    BorderThickness="1"
-                                    Padding="10"
-                                    Margin="0,0,10,0">
+                            <Border Grid.Column="0" Style="{StaticResource ListBrd}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Article}"
-                                               FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding Status}"
-                                               Margin="0,4,0,0"/>
-                                    <TextBlock Text="{Binding AddressName}"
-                                               Margin="0,4,0,0"/>
-                                    <TextBlock Text="{Binding OrderDate, StringFormat=Дата заказа: {0:dd.MM.yyyy}}"
-                                               Margin="0,4,0,0"/>
+                                    <TextBlock Text="{Binding Article}" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Status}" Margin="0,5,0,0"/>
+                                    <TextBlock Text="{Binding AddressName}" Margin="0,5,0,0"/>
+                                    <TextBlock Text="{Binding OrderDate, StringFormat=Дата заказа: {0:dd.MM.yyyy}}" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Column="1"
-                                    BorderBrush="Black"
-                                    BorderThickness="1"
-                                    Padding="8">
-                                <TextBlock Text="{Binding DeliveryDate, StringFormat=Дата доставки: {0:dd.MM.yyyy}}"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Center"
-                                           TextWrapping="Wrap"/>
+                            <Border Grid.Column="1" Style="{StaticResource ListBrd}">
+                                <TextBlock Text="{Binding DeliveryDate, StringFormat=Дата доставки: {0:dd.MM.yyyy}}" VerticalAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"/>
                             </Border>
                         </Grid>
                     </Border>
