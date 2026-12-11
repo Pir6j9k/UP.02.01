@@ -51,7 +51,7 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1145"/>
                                 <ColumnDefinition Width="100"/>
                             </Grid.ColumnDefinitions>
 
