@@ -186,7 +186,6 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <None Include="docs\24 РКБД Хачатрян.pdf" />
     <None Include="docs\24 ТестовыеСценарии Хачатрян.docx" />
     <None Include="docs\24 ТестовыеСценарии Хачатрян.pdf" />
     <None Include="docs\user 24.bak" />
@@ -196,6 +195,7 @@
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model.Designer.cs</LastGenOutput>
     </EntityDeploy>
+    <None Include="docs\24 РКБД Хачатрян.pdf" />
     <None Include="Model.edmx.diagram">
       <DependentUpon>Model.edmx</DependentUpon>
     </None>

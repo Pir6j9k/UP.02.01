@@ -61,25 +61,25 @@
 
                             <Border Grid.Column="1" Style="{StaticResource ListBrd}">
                                 <StackPanel>
-                                    <TextBlock FontWeight="Bold" TextWrapping="Wrap">
+                                    <TextBlock FontWeight="Bold" TextWrapping="Wrap" Margin="5">
                                         <Run Text="{Binding CategoryName,  Mode=OneWay}" /> 
                                         <Run Text=" | "/>
                                         <Run Text="{Binding ProductName,  Mode=OneWay}"/>
                                     </TextBlock>
 
-                                    <TextBlock Text="{Binding Description,  Mode=OneWay}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                    <TextBlock Text="{Binding Description,  Mode=OneWay}" TextWrapping="Wrap" Margin="5"/>
 
-                                    <TextBlock Margin="0,5,0,0"> 
+                                    <TextBlock Margin="5"> 
                                         <Run Text="Производитель: "/>
                                         <Run Text="{Binding ManufacturerName,  Mode=OneWay}"/>
                                     </TextBlock>
 
-                                    <TextBlock>
+                                    <TextBlock Margin="5">
                                         <Run Text="Поставщик: "/>
                                         <Run Text="{Binding SupplierName,  Mode=OneWay}"/>
                                     </TextBlock>
 
-                                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="5">
                                         <TextBlock Text="Цена: "/>
 
                                         <TextBlock Text="{Binding Price, StringFormat={}{0:N2} руб.}" Foreground="Red" TextDecorations="Strikethrough">
@@ -101,9 +101,9 @@
                                         <TextBlock Text="{Binding FinalPrice, StringFormat={}{0:N2} руб.}" Margin="5,0,0,0"/>
                                     </StackPanel>
 
-                                    <TextBlock Text="Единица измерения: шт." Margin="0,5,0,0"/>
+                                    <TextBlock Text="Единица измерения: шт." Margin="5"/>
 
-                                    <TextBlock Text="{Binding Count, StringFormat=Количество на складе: {0}}"/>
+                                    <TextBlock Text="{Binding Count, StringFormat=Количество на складе: {0}}" Margin="5"/>
                                 </StackPanel>
                             </Border>
 
