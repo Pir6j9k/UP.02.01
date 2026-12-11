@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="Магазин велосипедов" Style="{StaticResource Center}"/>
+            <TextBlock Text="Магазин игрушек" Style="{StaticResource Center}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
                 <TextBlock x:Name="UserNameText" VerticalAlignment="Center" FontSize="15" Margin="0,0,15,0"/>
                 <Button Content="Заказы" Click="OrdersButton_Click"/>
@@ -51,7 +51,7 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1145"/>
                                 <ColumnDefinition Width="100"/>
                             </Grid.ColumnDefinitions>
 
@@ -101,7 +101,7 @@
                                         <TextBlock Text="{Binding FinalPrice, StringFormat={}{0:N2} руб.}" Margin="5,0,0,0"/>
                                     </StackPanel>
 
-                                    <TextBlock Text="Единица измерения: —" Margin="0,5,0,0"/>
+                                    <TextBlock Text="Единица измерения: шт." Margin="0,5,0,0"/>
 
                                     <TextBlock Text="{Binding Count, StringFormat=Количество на складе: {0}}"/>
                                 </StackPanel>

@@ -57,7 +57,7 @@
         <Setter Property="Width" Value="auto"/>
         <Setter Property="Height" Value="auto"/>
     </Style>
-    
+
     <Style x:Key="SPCenter" TargetType="StackPanel">
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -68,18 +68,27 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
         <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     </Style>
+
     <Style TargetType="ListBoxItem">
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Margin" Value="0,0,0,10"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
-    
+
     <Style x:Key="ListBrd" TargetType="Border">
         <Setter Property="BorderBrush" Value="Black"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="5"/>
         <Setter Property="Background" Value="White"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsHighDiscount}" Value="True">
+                <Setter Property="Background" Value="#FFDEAD"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
+
 </ResourceDictionary>
