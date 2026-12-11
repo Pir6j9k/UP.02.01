@@ -101,7 +101,7 @@
                                         <TextBlock Text="{Binding FinalPrice, StringFormat={}{0:N2} руб.}" Margin="5,0,0,0"/>
                                     </StackPanel>
 
-                                    <TextBlock Text="Единица измерения: —" Margin="0,5,0,0"/>
+                                    <TextBlock Text="Единица измерения: шт." Margin="0,5,0,0"/>
 
                                     <TextBlock Text="{Binding Count, StringFormat=Количество на складе: {0}}"/>
                                 </StackPanel>
