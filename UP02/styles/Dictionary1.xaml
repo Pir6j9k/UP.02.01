@@ -19,7 +19,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="10,0"/>
         <Setter Property="Padding" Value="5"/>
-        <Setter Property="BorderBrush" Value="#6A5ACD"/>
+        <Setter Property="BorderBrush" Value="#F5DEB3"/>
         <Setter Property="Width" Value="auto"/>
         <Setter Property="Height" Value="auto"/>
     </Style>
@@ -28,7 +28,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="10,0"/>
         <Setter Property="Padding" Value="5"/>
-        <Setter Property="BorderBrush" Value="#6A5ACD"/>
+        <Setter Property="BorderBrush" Value="#F5DEB3"/>
         <Setter Property="Width" Value="260"/>
     </Style>
 
@@ -38,7 +38,7 @@
         <Setter Property="Margin" Value="10"/>
         <Setter Property="Padding" Value="10,5"/>
         <Setter Property="FontSize" Value="16"/>
-        <Setter Property="Background" Value="#6A5ACD"/>
+        <Setter Property="Background" Value="#F5DEB3"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
 
@@ -53,7 +53,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="10,0"/>
         <Setter Property="Padding" Value="5"/>
-        <Setter Property="BorderBrush" Value="#6A5ACD"/>
+        <Setter Property="BorderBrush" Value="#F5DEB3"/>
         <Setter Property="Width" Value="auto"/>
         <Setter Property="Height" Value="auto"/>
     </Style>
