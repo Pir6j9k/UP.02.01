@@ -229,7 +229,7 @@ namespace UP02.pages
                 if (product == null)
                     return;
 
-                bool hasOrders = Core.DB.PurchaseItems.Any(item => item.ProductID == product.ProductID);
+                bool hasOrders = Core.DB.OrderItems.Any(item => item.ProductID == product.ProductID);
 
                 if (hasOrders)
                 {

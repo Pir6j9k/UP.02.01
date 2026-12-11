@@ -8,7 +8,7 @@ namespace UP02
 {
     public static class Core
     {
-        public static BicycleAppDBEntities DB { get; set; } = new BicycleAppDBEntities();
+        public static ToyAppDBEntities DB { get; set; } = new ToyAppDBEntities();
         public static User CurrentUser { get; set; }
     }
 }

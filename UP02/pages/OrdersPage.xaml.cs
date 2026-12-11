@@ -50,10 +50,10 @@ namespace UP02.pages
         {
             try
             {
-                var orders = Core.DB.Purchases
+                var orders = Core.DB.Orders
                     .Select(p => new
                     {
-                        p.PurchaseID,
+                        p.OrderID,
                         Article = p.Code,
                         p.Status,
                         AddressName = p.Address.Name,
@@ -89,7 +89,7 @@ namespace UP02.pages
                 return;
 
             dynamic selected = OrdersListBox.SelectedItem;
-            int purchaseId = selected.PurchaseID;
+            int purchaseId = selected.OrderID;
 
             OrdersListBox.SelectedItem = null;
             NavigationService.Navigate(new OrderEditPage(purchaseId));

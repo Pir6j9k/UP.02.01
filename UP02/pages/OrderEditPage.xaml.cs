@@ -20,7 +20,7 @@ namespace UP02.pages
     /// </summary>
     public partial class OrderEditPage : Page
     {
-        private int? _purchaseId;
+        private int? _orderId;
 
         public OrderEditPage()
         {
@@ -35,11 +35,11 @@ namespace UP02.pages
             DeleteButton.Visibility = Visibility.Collapsed;
         }
 
-        public OrderEditPage(int purchaseId)
+        public OrderEditPage(int orderId)
         {
             InitializeComponent();
 
-            _purchaseId = purchaseId;
+            _orderId = orderId;
 
             LoadComboBoxes();
             LoadOrder();
@@ -50,7 +50,7 @@ namespace UP02.pages
 
         private int GetNextPurchaseId()
         {
-            return Core.DB.Purchases.Any() ? Core.DB.Purchases.Max(p => p.PurchaseID) + 1 : 1;
+            return Core.DB.Orders.Any() ? Core.DB.Orders.Max(p => p.OrderID) + 1 : 1;
         }
 
         private void LoadComboBoxes()
@@ -61,7 +61,7 @@ namespace UP02.pages
 
         private void LoadOrder()
         {
-            var order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
+            var order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId.Value);
 
             if (order == null)
             {
@@ -70,7 +70,7 @@ namespace UP02.pages
                 return;
             }
 
-            PurchaseIdTb.Text = order.PurchaseID.ToString();
+            PurchaseIdTb.Text = order.OrderID.ToString();
             UserCb.SelectedValue = order.UserID;
             AddressCb.SelectedValue = order.AddressID;
 
@@ -119,11 +119,11 @@ namespace UP02.pages
                     return;
                 }
 
-                Purchase order;
+                Order order;
 
-                if (_purchaseId.HasValue)
+                if (_orderId.HasValue)
                 {
-                    order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
+                    order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId.Value);
 
                     if (order == null)
                     {
@@ -133,9 +133,9 @@ namespace UP02.pages
                 }
                 else
                 {
-                    order = new Purchase();
-                    order.PurchaseID = GetNextPurchaseId();
-                    Core.DB.Purchases.Add(order);
+                    order = new Order();
+                    order.OrderID = GetNextPurchaseId();
+                    Core.DB.Orders.Add(order);
                 }
 
                 order.UserID = (int)UserCb.SelectedValue;
@@ -163,7 +163,7 @@ namespace UP02.pages
         {
             try
             {
-                Purchase order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId);
+                Order order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId);
 
                 if (order == null)
                 {
@@ -176,15 +176,15 @@ namespace UP02.pages
                 if (result != MessageBoxResult.Yes)
                     return;
 
-                var items = Core.DB.PurchaseItems
-                    .Where(p => p.PurchaseID == _purchaseId)
+                var items = Core.DB.OrderItems
+                    .Where(p => p.OrderID == _orderId)
                     .ToList();
 
-                foreach (PurchaseItem item in items)
+                foreach (OrderItem item in items)
                 {
-                    Core.DB.PurchaseItems.Remove(item);
+                    Core.DB.OrderItems.Remove(item);
                 }
-                Core.DB.Purchases.Remove(order);
+                Core.DB.Orders.Remove(order);
 
                 Core.DB.SaveChanges();
 
