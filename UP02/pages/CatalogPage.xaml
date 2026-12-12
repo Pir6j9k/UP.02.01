@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="Магазин игрушек" Style="{StaticResource Center}"/>
+            <TextBlock Text="ООО «МирИгрушек»" Style="{StaticResource Center}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
                 <TextBlock x:Name="UserNameText" VerticalAlignment="Center" FontSize="15" Margin="0,0,15,0"/>
                 <Button Content="Заказы" Click="OrdersButton_Click"/>
