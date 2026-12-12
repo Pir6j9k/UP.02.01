@@ -1,0 +1,35 @@
+[33mf6f2336[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/BicycleApp[m[33m)[m HEAD@{0}: reset: moving to f6f23363fd577cf9c9d136a7ecf40ed508f1c06c
+[33mf56ae5f[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mMaterialsApp[m[33m)[m HEAD@{1}: checkout: moving from MaterialsApp to master
+[33mf56ae5f[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mMaterialsApp[m[33m)[m HEAD@{2}: checkout: moving from ToysApp to MaterialsApp
+[33meb6bf26[m[33m ([m[1;31morigin/ToysApp[m[33m, [m[1;32mToysApp[m[33m)[m HEAD@{3}: commit: Changes
+[33mc4fe3bf[m HEAD@{4}: checkout: moving from BicycleApp to ToysApp
+[33mf6f2336[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/BicycleApp[m[33m)[m HEAD@{5}: commit: Changes
+[33m28601b1[m HEAD@{6}: commit: Changes
+[33mf6b9628[m HEAD@{7}: checkout: moving from ToysApp to BicycleApp
+[33mc4fe3bf[m HEAD@{8}: commit: Changes
+[33m222cadb[m HEAD@{9}: checkout: moving from BicycleApp to ToysApp
+[33mf6b9628[m HEAD@{10}: checkout: moving from ToysApp to BicycleApp
+[33m222cadb[m HEAD@{11}: commit: Changes
+[33m2d4014c[m HEAD@{12}: checkout: moving from BicycleApp to ToysApp
+[33mf6b9628[m HEAD@{13}: commit: Changes
+[33mb6faf42[m HEAD@{14}: checkout: moving from ToysApp to BicycleApp
+[33m2d4014c[m HEAD@{15}: commit: Changes
+[33ma0c67a2[m HEAD@{16}: checkout: moving from BicycleApp to ToysApp
+[33mb6faf42[m HEAD@{17}: commit: Changes
+[33m232b4ee[m HEAD@{18}: commit: Data base
+[33m4790601[m HEAD@{19}: checkout: moving from ToysApp to BicycleApp
+[33ma0c67a2[m HEAD@{20}: commit: Changes
+[33me482dce[m HEAD@{21}: checkout: moving from BicycleApp to ToysApp
+[33m4790601[m HEAD@{22}: checkout: moving from ToysApp to BicycleApp
+[33me482dce[m HEAD@{23}: commit: Changes
+[33m177a374[m HEAD@{24}: commit: Фото
+[33m4790601[m HEAD@{25}: checkout: moving from BicycleApp to ToysApp
+[33m4790601[m HEAD@{26}: checkout: moving from ToysApp to BicycleApp
+[33m4790601[m HEAD@{27}: checkout: moving from BicycleApp to ToysApp
+[33m4790601[m HEAD@{28}: commit: Документы
+[33m88c4897[m HEAD@{29}: commit: Изменения
+[33m75fe5c8[m HEAD@{30}: commit: Добавление блок-схемы
+[33m67d918f[m HEAD@{31}: commit: Code chandes
+[33mf56ae5f[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mMaterialsApp[m[33m)[m HEAD@{32}: checkout: moving from master to BicycleApp
+[33mf56ae5f[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mMaterialsApp[m[33m)[m HEAD@{33}: commit: Add project files.
+[33m30fcfa1[m HEAD@{34}: commit (initial): Add .gitattributes, .gitignore, and README.md.

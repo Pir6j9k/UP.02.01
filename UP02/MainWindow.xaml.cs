@@ -23,11 +23,6 @@ namespace UP02
         public MainWindow()
         {
             InitializeComponent();
-            MainFrame.Navigate(new pages.CatalogPage());
-        }
-        public void Navigate(Page page)
-        {
-            MainFrame.Navigate(page);
         }
     }
 }
