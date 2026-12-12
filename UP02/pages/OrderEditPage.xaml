@@ -1,46 +1,82 @@
 ﻿<Page x:Class="UP02.pages.OrderEditPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:UP02.pages"
-      mc:Ignorable="d" 
-      d:DesignHeight="2000" d:DesignWidth="800"
-      Title="OrderEditPage">
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      mc:Ignorable="d"
+      d:DesignHeight="2000"
+      d:DesignWidth="800"
+      Title="Добавление/Редактирование заказа">
 
     <ScrollViewer>
-        <StackPanel HorizontalAlignment="Center">
+        <StackPanel HorizontalAlignment="Center" Width="600">
             <TextBlock x:Name="PageTitle" Text="Добавление заказа" Style="{StaticResource Center}"/>
 
             <TextBlock Text="ID заказа" Style="{StaticResource DefaultTb}"/>
-            <TextBox x:Name="PurchaseIdTb" IsReadOnly="True" />
+            <TextBox x:Name="PurchaseIdTb" IsReadOnly="True"/>
 
             <TextBlock Text="Покупатель" Style="{StaticResource DefaultTb}"/>
-            <ComboBox x:Name="UserCb" DisplayMemberPath="FIO" SelectedValuePath="UserID" />
+            <ComboBox x:Name="UserCb" DisplayMemberPath="FIO" SelectedValuePath="UserID"/>
 
             <TextBlock Text="Пункт выдачи" Style="{StaticResource DefaultTb}"/>
-            <ComboBox x:Name="AddressCb" DisplayMemberPath="Name" SelectedValuePath="AddressID" />
+            <ComboBox x:Name="AddressCb" DisplayMemberPath="Name" SelectedValuePath="AddressID"/>
 
             <TextBlock Text="Дата заказа" Style="{StaticResource DefaultTb}"/>
-            <DatePicker x:Name="OrderDp" />
+            <DatePicker x:Name="OrderDp"/>
 
             <TextBlock Text="Дата выдачи" Style="{StaticResource DefaultTb}"/>
-            <DatePicker x:Name="DeliveryDp" />
+            <DatePicker x:Name="DeliveryDp"/>
 
-            <TextBlock Text="Код заказа" Style="{StaticResource DefaultTb}" />
-            <TextBox x:Name="CodeTb" />
+            <TextBlock Text="Код заказа" Style="{StaticResource DefaultTb}"/>
+            <TextBox x:Name="CodeTb"/>
 
             <TextBlock Text="Статус" Style="{StaticResource DefaultTb}"/>
-            <ComboBox x:Name="StatusCb" >
+            <ComboBox x:Name="StatusCb">
                 <ComboBoxItem Content="Новый"/>
                 <ComboBoxItem Content="Завершён"/>
-                <ComboBoxItem Content="Отменён"/>
             </ComboBox>
 
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Right">
-                <Button Content="Сохранить"  Click="SaveButton_Click"/>
-                <Button x:Name="DeleteButton" Content="Удалить"  Click="DeleteButton_Click"/>
+            <TextBlock Text="Товары заказа" Style="{StaticResource DefaultTb}" Margin="0,15,0,5"/>
+
+            <ListBox x:Name="ProductsListBox" Height="350">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="35"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="90"/>
+                                <ColumnDefinition Width="100"/>
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox Grid.Column="0"
+                                          VerticalAlignment="Center"
+                                          IsChecked="{Binding IsSelected}"/>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Product.Article}" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding Product.ProductName}" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="2"
+                                           Text="{Binding Product.Price, StringFormat={}{0:N2}}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"/>
+
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Количество" FontSize="11"/>
+                                <TextBox Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsSelected}"
+                                             Width="65"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,10">
+                <Button Content="Сохранить" Click="SaveButton_Click"/>
+                <Button x:Name="DeleteButton" Content="Удалить" Click="DeleteButton_Click"/>
                 <Button Content="Назад" Click="BackButton_Click"/>
             </StackPanel>
         </StackPanel>

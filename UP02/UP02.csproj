@@ -75,6 +75,7 @@
     <Compile Include="Category.cs">
       <DependentUpon>Model.tt</DependentUpon>
     </Compile>
+    <Compile Include="OrderArticleHelper.cs" />
     <Compile Include="helpers\ImageHelper.cs" />
     <Compile Include="Manufacturer.cs">
       <DependentUpon>Model.tt</DependentUpon>

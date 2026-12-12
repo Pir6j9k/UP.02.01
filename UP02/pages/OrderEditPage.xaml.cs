@@ -1,49 +1,34 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace UP02.pages
 {
-    /// <summary>
-    /// Interaction logic for OrderEditPage.xaml
-    /// </summary>
     public partial class OrderEditPage : Page
     {
         private int? _orderId;
+        private List<OrderProductSelection> _products = new List<OrderProductSelection>();
 
         public OrderEditPage()
         {
             InitializeComponent();
-
             LoadComboBoxes();
-
+            LoadProducts();
             PurchaseIdTb.Text = GetNextPurchaseId().ToString();
             OrderDp.SelectedDate = DateTime.Today;
             StatusCb.SelectedIndex = 0;
-
             DeleteButton.Visibility = Visibility.Collapsed;
         }
 
         public OrderEditPage(int orderId)
         {
             InitializeComponent();
-
             _orderId = orderId;
-
             LoadComboBoxes();
+            LoadProducts();
             LoadOrder();
-
             PageTitle.Text = "Редактирование заказа";
             DeleteButton.Visibility = Visibility.Visible;
         }
@@ -59,25 +44,53 @@ namespace UP02.pages
             AddressCb.ItemsSource = Core.DB.Addresses.ToList();
         }
 
+        private void LoadProducts()
+        {
+            _products = Core.DB.Products.ToList()
+                .Select(p => new OrderProductSelection
+                {
+                    Product = p,
+                    IsSelected = false,
+                    QuantityText = "1"
+                }).ToList();
+
+            ProductsListBox.ItemsSource = _products;
+        }
+
         private void LoadOrder()
         {
-            var order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId.Value);
+            Order order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId.Value);
 
             if (order == null)
             {
                 MessageBox.Show("Заказ не найден.");
-                NavigationService.GoBack();
+                NavigationService?.GoBack();
                 return;
             }
 
             PurchaseIdTb.Text = order.OrderID.ToString();
             UserCb.SelectedValue = order.UserID;
             AddressCb.SelectedValue = order.AddressID;
-
             OrderDp.SelectedDate = order.OrderDate;
             DeliveryDp.SelectedDate = order.DeliveryDate;
-
             CodeTb.Text = order.Code?.ToString();
+
+            var orderItems = Core.DB.OrderItems
+                .Where(p => p.OrderID == _orderId.Value)
+                .ToList();
+
+            foreach (OrderItem item in orderItems)
+            {
+                OrderProductSelection product = _products.FirstOrDefault(p => p.Product.ProductID == item.ProductID);
+
+                if (product != null)
+                {
+                    product.IsSelected = true;
+                    product.QuantityText = item.Quantity.ToString();
+                }
+            }
+
+            ProductsListBox.Items.Refresh();
 
             string status = order.Status ?? "";
 
@@ -85,11 +98,7 @@ namespace UP02.pages
             {
                 ComboBoxItem item = StatusCb.Items[i] as ComboBoxItem;
 
-                if (item != null &&
-                    string.Equals(
-                        item.Content.ToString(),
-                        status,
-                        StringComparison.OrdinalIgnoreCase))
+                if (item != null && string.Equals(item.Content.ToString(), status, StringComparison.OrdinalIgnoreCase))
                 {
                     StatusCb.SelectedIndex = i;
                     break;
@@ -119,6 +128,23 @@ namespace UP02.pages
                     return;
                 }
 
+                List<OrderProductSelection> selectedProducts = _products.Where(p => p.IsSelected).ToList();
+
+                if (selectedProducts.Count == 0)
+                {
+                    MessageBox.Show("Выберите хотя бы один товар для заказа.");
+                    return;
+                }
+
+                foreach (OrderProductSelection item in selectedProducts)
+                {
+                    if (!int.TryParse(item.QuantityText, out int quantity) || quantity <= 0)
+                    {
+                        MessageBox.Show("Введите корректное количество для товара " + item.Product.Article + ".");
+                        return;
+                    }
+                }
+
                 Order order;
 
                 if (_orderId.HasValue)
@@ -129,6 +155,13 @@ namespace UP02.pages
                     {
                         MessageBox.Show("Заказ не найден.");
                         return;
+                    }
+
+                    var oldItems = Core.DB.OrderItems.Where(p => p.OrderID == _orderId.Value).ToList();
+
+                    foreach (OrderItem item in oldItems)
+                    {
+                        Core.DB.OrderItems.Remove(item);
                     }
                 }
                 else
@@ -145,17 +178,26 @@ namespace UP02.pages
                 order.Code = code;
 
                 ComboBoxItem selectedStatus = StatusCb.SelectedItem as ComboBoxItem;
-
                 order.Status = selectedStatus?.Content.ToString();
+
+                foreach (OrderProductSelection item in selectedProducts)
+                {
+                    Core.DB.OrderItems.Add(new OrderItem
+                    {
+                        OrderID = order.OrderID,
+                        ProductID = item.Product.ProductID,
+                        Quantity = int.Parse(item.QuantityText)
+                    });
+                }
 
                 Core.DB.SaveChanges();
 
                 MessageBox.Show("Заказ успешно сохранён.");
-                NavigationService.GoBack();
+                ReturnToOrders();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show("Ошибка сохранения заказа: " + ex.Message);
             }
         }
 
@@ -174,23 +216,21 @@ namespace UP02.pages
                 MessageBoxResult result = MessageBox.Show("Вы действительно хотите удалить заказ?", "Удаление заказа", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                 if (result != MessageBoxResult.Yes)
+                {
                     return;
+                }
 
-                var items = Core.DB.OrderItems
-                    .Where(p => p.OrderID == _orderId)
-                    .ToList();
+                var items = Core.DB.OrderItems.Where(p => p.OrderID == _orderId).ToList();
 
                 foreach (OrderItem item in items)
                 {
                     Core.DB.OrderItems.Remove(item);
                 }
-                Core.DB.Orders.Remove(order);
 
+                Core.DB.Orders.Remove(order);
                 Core.DB.SaveChanges();
 
                 MessageBox.Show("Заказ успешно удалён.");
-
-
                 ReturnToOrders();
             }
             catch (Exception ex)
@@ -198,6 +238,7 @@ namespace UP02.pages
                 MessageBox.Show("Ошибка удаления: " + ex.Message);
             }
         }
+
         private void ReturnToOrders()
         {
             MainWindow mainWindow = Window.GetWindow(this) as MainWindow;
@@ -211,11 +252,20 @@ namespace UP02.pages
                 MessageBox.Show("Не удалось открыть список заказов.");
             }
         }
+
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (NavigationService.CanGoBack)
+            if (NavigationService != null && NavigationService.CanGoBack)
+            {
                 NavigationService.GoBack();
+            }
         }
     }
-}
 
+    public class OrderProductSelection
+    {
+        public Product Product { get; set; }
+        public bool IsSelected { get; set; }
+        public string QuantityText { get; set; }
+    }
+}

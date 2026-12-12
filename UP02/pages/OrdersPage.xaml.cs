@@ -50,18 +50,7 @@ namespace UP02.pages
         {
             try
             {
-                var orders = Core.DB.Orders
-                    .Select(p => new
-                    {
-                        p.OrderID,
-                        Article = p.Code,
-                        p.Status,
-                        AddressName = p.Address.Name,
-                        p.OrderDate,
-                        p.DeliveryDate
-                    })
-                    .OrderByDescending(p => p.OrderDate)
-                    .ToList();
+                var orders = Core.DB.Orders.ToList();
 
                 OrdersListBox.ItemsSource = orders;
             }
