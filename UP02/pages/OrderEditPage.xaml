@@ -38,7 +38,7 @@
 
             <TextBlock Text="Товары заказа" Style="{StaticResource DefaultTb}" Margin="0,15,0,5"/>
 
-            <ListBox x:Name="ProductsListBox" Height="350">
+            <ListBox x:Name="ProductsListBox" Height="350" d:ItemsSource="{d:SampleData ItemCount=5}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Grid>

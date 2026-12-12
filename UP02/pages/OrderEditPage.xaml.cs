@@ -59,23 +59,23 @@ namespace UP02.pages
 
         private void LoadOrder()
         {
-            var order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
+            var purchase = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
 
-            if (order == null)
+            if (purchase == null)
             {
                 MessageBox.Show("Заказ не найден.");
                 NavigationService?.GoBack();
                 return;
             }
 
-            PurchaseIdTb.Text = order.PurchaseID.ToString();
-            UserCb.SelectedValue = order.UserID;
-            AddressCb.SelectedValue = order.AddressID;
-            OrderDp.SelectedDate = order.OrderDate;
-            DeliveryDp.SelectedDate = order.DeliveryDate;
-            CodeTb.Text = order.Code?.ToString();
+            PurchaseIdTb.Text = purchase.PurchaseID.ToString();
+            UserCb.SelectedValue = purchase.UserID;
+            AddressCb.SelectedValue = purchase.AddressID;
+            OrderDp.SelectedDate = purchase.OrderDate;
+            DeliveryDp.SelectedDate = purchase.DeliveryDate;
+            CodeTb.Text = purchase.Code?.ToString();
 
-            string status = order.Status ?? "";
+            string status = purchase.Status ?? "";
 
             for (int i = 0; i < StatusCb.Items.Count; i++)
             {
@@ -145,13 +145,13 @@ namespace UP02.pages
                     }
                 }
 
-                Purchase order;
+                Purchase purchase;
 
                 if (_purchaseId.HasValue)
                 {
-                    order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
+                    purchase = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId.Value);
 
-                    if (order == null)
+                    if (purchase == null)
                     {
                         MessageBox.Show("Заказ не найден.");
                         return;
@@ -166,25 +166,25 @@ namespace UP02.pages
                 }
                 else
                 {
-                    order = new Purchase();
-                    order.PurchaseID = GetNextPurchaseId();
-                    Core.DB.Purchases.Add(order);
+                    purchase = new Purchase();
+                    purchase.PurchaseID = GetNextPurchaseId();
+                    Core.DB.Purchases.Add(purchase);
                 }
 
-                order.UserID = (int)UserCb.SelectedValue;
-                order.AddressID = (int)AddressCb.SelectedValue;
-                order.OrderDate = OrderDp.SelectedDate.Value;
-                order.DeliveryDate = DeliveryDp.SelectedDate;
-                order.Code = code;
+                purchase.UserID = (int)UserCb.SelectedValue;
+                purchase.AddressID = (int)AddressCb.SelectedValue;
+                purchase.OrderDate = OrderDp.SelectedDate.Value;
+                purchase.DeliveryDate = DeliveryDp.SelectedDate;
+                purchase.Code = code;
 
                 ComboBoxItem selectedStatus = StatusCb.SelectedItem as ComboBoxItem;
-                order.Status = selectedStatus?.Content.ToString();
+                purchase.Status = selectedStatus?.Content.ToString();
 
                 foreach (PurchaseProductSelection item in selectedProducts)
                 {
                     Core.DB.PurchaseItems.Add(new PurchaseItem
                     {
-                        PurchaseID = order.PurchaseID,
+                        PurchaseID = purchase.PurchaseID,
                         ProductID = item.Product.ProductID,
                         Quantity = int.Parse(item.QuantityText)
                     });
@@ -205,9 +205,9 @@ namespace UP02.pages
         {
             try
             {
-                Purchase order = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId);
+                Purchase purchase = Core.DB.Purchases.FirstOrDefault(p => p.PurchaseID == _purchaseId);
 
-                if (order == null)
+                if (purchase == null)
                 {
                     MessageBox.Show("Заказ не найден.");
                     return;
@@ -227,7 +227,7 @@ namespace UP02.pages
                     Core.DB.PurchaseItems.Remove(item);
                 }
 
-                Core.DB.Purchases.Remove(order);
+                Core.DB.Purchases.Remove(purchase);
                 Core.DB.SaveChanges();
 
                 MessageBox.Show("Заказ успешно удалён.");
