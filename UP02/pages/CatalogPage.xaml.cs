@@ -28,6 +28,7 @@ namespace UP02.pages
             _isAdmin = roleName.IndexOf("администратор", StringComparison.OrdinalIgnoreCase) >= 0;
             FilterPanel.Visibility = _canManageCatalog ? Visibility.Visible : Visibility.Collapsed;
             AddProductButton.Visibility = _isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            LoadSuppliers();
             LoadProducts();
         }
 
@@ -72,17 +73,16 @@ namespace UP02.pages
                     ).ToList();
                 }
 
-                if (DiscountComboBox.SelectedIndex == 1)
+                if(SupplierComboBox.SelectedValue!=null)
                 {
-                    products = products.Where(p => p.Discount >= 0 && p.Discount <= 11.99m).ToList();
-                }
-                else if (DiscountComboBox.SelectedIndex == 2)
-                {
-                    products = products.Where(p => p.Discount >= 12 && p.Discount <= 18.99m).ToList();
-                }
-                else if (DiscountComboBox.SelectedIndex == 3)
-                {
-                    products = products.Where(p => p.Discount >= 19).ToList();
+                    int supplierId = (int)SupplierComboBox.SelectedValue;
+                    if(supplierId != 0)
+                    {
+                        products = products
+                            .Where(p => p.SupplierName == 
+                                Core.DB.Suppliers.FirstOrDefault(s => s.SupplierID == supplierId).SupplierName)
+                            .ToList();
+                    }
                 }
 
                 switch (SortComboBox.SelectedIndex)
@@ -175,6 +175,40 @@ namespace UP02.pages
             authWindow.Show();
             Window mainWindow = Window.GetWindow(this);
             mainWindow?.Close();
+        }
+
+        private void LoadSuppliers()
+        {
+            try
+            {
+                var suppliers = Core.DB.Suppliers
+                    .OrderBy(s => s.SupplierName)
+                    .ToList();
+
+                suppliers.Insert(0, new Supplier
+                {
+                    SupplierID = 0,
+                    SupplierName = "Все поставщики"
+                });
+
+                SupplierComboBox.ItemsSource = suppliers;
+                SupplierComboBox.DisplayMemberPath = "SupplierName";
+                SupplierComboBox.SelectedValuePath = "SupplierID";
+                SupplierComboBox.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка загрузки поставщиков",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        private void SupplierComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if(SupplierComboBox.SelectedValue == null)
+            {
+                return;
+            }
+            LoadProducts();
         }
     }
 }
