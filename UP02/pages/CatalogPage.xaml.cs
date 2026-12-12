@@ -1,9 +1,7 @@
-﻿
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Navigation;
 using UP02.helpers;
 
 namespace UP02.pages
@@ -16,18 +14,35 @@ namespace UP02.pages
         public CatalogPage()
         {
             InitializeComponent();
-            UserNameText.Text = Core.CurrentUser?.FIO ?? "Гость";
+
+            UserNameText.Text = Core.CurrentUser?.FullName ?? "Гость";
+
             string roleName = "";
 
             if (Core.CurrentUser != null)
             {
-                roleName = Core.DB.Roles.Where(r => r.RoleID == Core.CurrentUser.RoleID).Select(r => r.RoleName).FirstOrDefault() ?? "";
+                roleName = Core.DB.Roles
+                    .Where(r => r.Id == Core.CurrentUser.RoleId)
+                    .Select(r => r.RoleName)
+                    .FirstOrDefault() ?? "";
             }
 
-            _canManageCatalog = roleName.IndexOf("менеджер", StringComparison.OrdinalIgnoreCase) >= 0 || roleName.IndexOf("администратор", StringComparison.OrdinalIgnoreCase) >= 0;
-            _isAdmin = roleName.IndexOf("администратор", StringComparison.OrdinalIgnoreCase) >= 0;
-            FilterPanel.Visibility = _canManageCatalog ? Visibility.Visible : Visibility.Collapsed;
-            AddProductButton.Visibility = _isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            _canManageCatalog =
+                roleName.IndexOf("менеджер", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                roleName.IndexOf("администратор", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            _isAdmin = roleName.IndexOf(
+                "администратор",
+                StringComparison.OrdinalIgnoreCase) >= 0;
+
+            FilterPanel.Visibility = _canManageCatalog
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            AddProductButton.Visibility = _isAdmin
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            LoadManufacturers();
             LoadProducts();
         }
 
@@ -35,28 +50,30 @@ namespace UP02.pages
         {
             try
             {
-                var products = Core.DB.Products.ToList().Select(p =>
-                {
-                    decimal price = p.Price ?? 0;
-                    decimal discount = p.Discount ?? 0;
-                    return new
+                var products = Core.DB.Products.ToList()
+                    .Select(p =>
                     {
-                        p.ProductID,
-                        p.Article,
-                        p.ProductName,
-                        p.Description,
-                        p.Count,
-                        Price = price,
-                        Discount = discount,
-                        FinalPrice = price - price * discount / 100,
-                        HasDiscount = discount > 0,
-                        IsHighDiscount = discount > 17,
-                        CategoryName = p.Category?.CategoryName ?? "",
-                        ManufacturerName = p.Manufacturer?.ManufacturerName ?? "",
-                        SupplierName = p.Supplier?.SupplierName ?? "",
-                        ProductImage = ImageHelper.LoadImage(p.Photo)
-                    };
-                }).ToList();
+                        decimal price = p.Price;
+                        int discount = p.Discount;
+
+                        return new
+                        {
+                            p.Id,
+                            p.Article,
+                            p.ProductName,
+                            p.Description,
+                            p.StockQuantity,
+                            Price = price,
+                            Discount = discount,
+                            FinalPrice = price - price * discount / 100,
+                            HasDiscount = discount > 0,
+                            IsHighDiscount = discount > 12,
+                            CategoryName = p.Category?.CategoryName ?? "",
+                            ManufacturerName = p.Manufacturer?.ManufacturerName ?? "",
+                            SupplierName = p.Supplier?.SupplierName ?? "",
+                            ProductImage = ImageHelper.LoadImage(p.Photo)
+                        };
+                    }).ToList();
 
                 string search = SearchTextBox.Text?.Trim() ?? "";
 
@@ -72,17 +89,18 @@ namespace UP02.pages
                     ).ToList();
                 }
 
-                if (DiscountComboBox.SelectedIndex == 1)
+
+                if (ManufacturerComboBox.SelectedValue != null)
                 {
-                    products = products.Where(p => p.Discount >= 0 && p.Discount <= 11.99m).ToList();
-                }
-                else if (DiscountComboBox.SelectedIndex == 2)
-                {
-                    products = products.Where(p => p.Discount >= 12 && p.Discount <= 18.99m).ToList();
-                }
-                else if (DiscountComboBox.SelectedIndex == 3)
-                {
-                    products = products.Where(p => p.Discount >= 19).ToList();
+                    int manufacturerId = (int)ManufacturerComboBox.SelectedValue;
+
+                    if (manufacturerId != 0)
+                    {
+                        products = products
+                            .Where(p => p.ManufacturerName ==
+                                Core.DB.Manufacturers.FirstOrDefault(m => m.Id == manufacturerId).ManufacturerName)
+                            .ToList();
+                    }
                 }
 
                 switch (SortComboBox.SelectedIndex)
@@ -99,12 +117,12 @@ namespace UP02.pages
                         }
                     case 3:
                         {
-                            products = products.OrderBy(p => p.Count ?? 0).ToList();
+                            products = products.OrderBy(p => p.StockQuantity).ToList();
                             break;
                         }
                     case 4:
                         {
-                            products = products.OrderByDescending(p => p.Count ?? 0).ToList();
+                            products = products.OrderByDescending(p => p.StockQuantity).ToList();
                             break;
                         }
                     case 5:
@@ -123,7 +141,11 @@ namespace UP02.pages
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки товаров: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    "Ошибка загрузки товаров: " + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -151,8 +173,10 @@ namespace UP02.pages
             }
 
             dynamic selected = ProductsListView.SelectedItem;
-            int productId = selected.ProductID;
+            int productId = selected.Id;
+
             ProductsListView.SelectedItem = null;
+
             NavigationService?.Navigate(new ProductEditPage(productId));
         }
 
@@ -164,17 +188,57 @@ namespace UP02.pages
             }
             else
             {
-                MessageBox.Show("У вас нет доступа к заказам.", "Доступ запрещён", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "У вас нет доступа к заказам.",
+                    "Доступ запрещён",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
             Core.CurrentUser = null;
+
             AuthWindow authWindow = new AuthWindow();
             authWindow.Show();
+
             Window mainWindow = Window.GetWindow(this);
             mainWindow?.Close();
+        }
+        private void LoadManufacturers()
+        {
+            try
+            {
+                var manufacturers = Core.DB.Manufacturers
+                    .OrderBy(m => m.ManufacturerName)
+                    .ToList();
+
+                manufacturers.Insert(0, new Manufacturer
+                {
+                    Id = 0,
+                    ManufacturerName = "Все производители"
+                });
+
+                ManufacturerComboBox.ItemsSource = manufacturers;
+                ManufacturerComboBox.DisplayMemberPath = "ManufacturerName";
+                ManufacturerComboBox.SelectedValuePath = "Id";
+                ManufacturerComboBox.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка загрузки производителей",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        private void ManufacturerComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (ManufacturerComboBox.SelectedValue == null)
+            {
+                return;
+            }
+
+            LoadProducts();
         }
     }
 }

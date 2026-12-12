@@ -19,7 +19,7 @@ namespace UP02
             this.Products = new HashSet<Product>();
         }
     
-        public int ManufacturerID { get; set; }
+        public int Id { get; set; }
         public string ManufacturerName { get; set; }
     
         public virtual ICollection<Product> Products { get; set; }

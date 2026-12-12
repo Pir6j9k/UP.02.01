@@ -12,15 +12,15 @@ namespace UP02
     using System;
     using System.Collections.Generic;
     
-    public partial class Address
+    public partial class PickUpPoint
     {
-        public Address()
+        public PickUpPoint()
         {
             this.Orders = new HashSet<Order>();
         }
     
-        public int AddressID { get; set; }
-        public string Name { get; set; }
+        public int Id { get; set; }
+        public string Address { get; set; }
     
         public virtual ICollection<Order> Orders { get; set; }
     }

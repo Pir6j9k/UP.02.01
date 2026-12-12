@@ -13,10 +13,10 @@ namespace UP02
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class ToyAppDBEntities : DbContext
+    public partial class MaterialsAppDBEntities : DbContext
     {
-        public ToyAppDBEntities()
-            : base("name=ToyAppDBEntities")
+        public MaterialsAppDBEntities()
+            : base("name=MaterialsAppDBEntities")
         {
         }
     
@@ -25,15 +25,14 @@ namespace UP02
             throw new UnintentionalCodeFirstException();
         }
     
-        public DbSet<Address> Addresses { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Manufacturer> Manufacturers { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Order> Orders { get; set; }
+        public DbSet<PickUpPoint> PickUpPoints { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<Supplier> Suppliers { get; set; }
-        public DbSet<sysdiagram> sysdiagrams { get; set; }
         public DbSet<User> Users { get; set; }
     }
 }

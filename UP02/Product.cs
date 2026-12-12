@@ -19,15 +19,15 @@ namespace UP02
             this.OrderItems = new HashSet<OrderItem>();
         }
     
-        public int ProductID { get; set; }
+        public int Id { get; set; }
         public string Article { get; set; }
         public string ProductName { get; set; }
-        public Nullable<decimal> Price { get; set; }
-        public int SupplierID { get; set; }
-        public int ManufacturerID { get; set; }
-        public int CategoryID { get; set; }
-        public Nullable<decimal> Discount { get; set; }
-        public Nullable<int> Count { get; set; }
+        public decimal Price { get; set; }
+        public int SupplierId { get; set; }
+        public int ManufacturerId { get; set; }
+        public int CategoryId { get; set; }
+        public int Discount { get; set; }
+        public int StockQuantity { get; set; }
         public string Description { get; set; }
         public string Photo { get; set; }
     

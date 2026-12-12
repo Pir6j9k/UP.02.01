@@ -1,36 +1,29 @@
 ﻿using Microsoft.Win32;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Drawing;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using UP02.helpers;
 
 namespace UP02.pages
 {
-    /// <summary>
-    /// Interaction logic for ProductEditPage.xaml
-    /// </summary>
     public partial class ProductEditPage : Page
     {
         private int? _productId;
         private string _selectedPhotoPath;
 
-        private string ResourcesPath => System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images");
+        private string ResourcesPath =>
+            System.IO.Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "images");
 
         public ProductEditPage()
         {
             InitializeComponent();
+
             LoadComboBoxes();
 
-            ProductIdTb.Text = GetNextProductId().ToString();
             DeleteButton.Visibility = Visibility.Collapsed;
         }
 
@@ -47,51 +40,57 @@ namespace UP02.pages
             DeleteButton.Visibility = Visibility.Visible;
         }
 
-        private int GetNextProductId()
-        {
-            return Core.DB.Products.Any()
-                ? Core.DB.Products.Max(p => p.ProductID) + 1
-                : 1;
-        }
-
         private void LoadComboBoxes()
         {
             CategoryCb.ItemsSource = Core.DB.Categories.ToList();
+            CategoryCb.DisplayMemberPath = "CategoryName";
+            CategoryCb.SelectedValuePath = "Id";
+
             ManufacturerCb.ItemsSource = Core.DB.Manufacturers.ToList();
+            ManufacturerCb.DisplayMemberPath = "ManufacturerName";
+            ManufacturerCb.SelectedValuePath = "Id";
+
             SupplierCb.ItemsSource = Core.DB.Suppliers.ToList();
+            SupplierCb.DisplayMemberPath = "SupplierName";
+            SupplierCb.SelectedValuePath = "Id";
         }
 
         private void LoadProduct()
         {
-            var product = Core.DB.Products.FirstOrDefault(p => p.ProductID == _productId.Value);
+            Product product = Core.DB.Products.FirstOrDefault(
+                p => p.Id == _productId.Value);
 
             if (product == null)
             {
                 MessageBox.Show("Товар не найден.");
-                NavigationService.GoBack();
+                NavigationService?.GoBack();
                 return;
             }
 
-            ProductIdTb.Text = product.ProductID.ToString();
+            ProductIdTb.Text = product.Id.ToString();
             ArticleTb.Text = product.Article;
             NameTb.Text = product.ProductName;
             DescriptionTb.Text = product.Description;
-            PriceTb.Text = product.Price?.ToString();
-            CountTb.Text = product.Count?.ToString();
-            DiscountTb.Text = product.Discount?.ToString();
+            PriceTb.Text = product.Price.ToString();
+            CountTb.Text = product.StockQuantity.ToString();
+            DiscountTb.Text = product.Discount.ToString();
 
-            CategoryCb.SelectedValue = product.CategoryID;
-            ManufacturerCb.SelectedValue = product.ManufacturerID;
-            SupplierCb.SelectedValue = product.SupplierID;
+            CategoryCb.SelectedValue = product.CategoryId;
+            ManufacturerCb.SelectedValue = product.ManufacturerId;
+            SupplierCb.SelectedValue = product.SupplierId;
 
             PhotoTb.Text = product.Photo;
 
             if (!string.IsNullOrWhiteSpace(product.Photo))
             {
-                string path = System.IO.Path.Combine(ResourcesPath, product.Photo);
+                string path = System.IO.Path.Combine(
+                    ResourcesPath,
+                    product.Photo);
 
                 if (File.Exists(path))
+                {
                     ProductImage.Source = new BitmapImage(new Uri(path));
+                }
             }
         }
 
@@ -103,21 +102,34 @@ namespace UP02.pages
             };
 
             if (dialog.ShowDialog() != true)
+            {
                 return;
+            }
 
             _selectedPhotoPath = dialog.FileName;
+
             PhotoTb.Text = System.IO.Path.GetFileName(_selectedPhotoPath);
 
-            ProductImage.Source = new BitmapImage(new Uri(_selectedPhotoPath));
+            ProductImage.Source = new BitmapImage(
+                new Uri(_selectedPhotoPath));
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(ArticleTb.Text) || string.IsNullOrWhiteSpace(NameTb.Text) || CategoryCb.SelectedValue == null || ManufacturerCb.SelectedValue == null || SupplierCb.SelectedValue == null)
+                if (string.IsNullOrWhiteSpace(ArticleTb.Text) ||
+                    string.IsNullOrWhiteSpace(NameTb.Text) ||
+                    CategoryCb.SelectedValue == null ||
+                    ManufacturerCb.SelectedValue == null ||
+                    SupplierCb.SelectedValue == null)
                 {
-                    MessageBox.Show( "Заполните все обязательные поля.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(
+                        "Заполните все обязательные поля.",
+                        "Проверка данных",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
                     return;
                 }
 
@@ -133,11 +145,13 @@ namespace UP02.pages
                     return;
                 }
 
-                decimal discount = 0;
+                int discount = 0;
 
-                if (!string.IsNullOrWhiteSpace(DiscountTb.Text) && (!decimal.TryParse(DiscountTb.Text, out discount) || discount < 0))
+                if (!string.IsNullOrWhiteSpace(DiscountTb.Text) &&
+                    (!int.TryParse(DiscountTb.Text, out discount) ||
+                     discount < 0 || discount > 100))
                 {
-                    MessageBox.Show("Введите корректную скидку.");
+                    MessageBox.Show("Скидка должна быть целым числом от 0 до 100.");
                     return;
                 }
 
@@ -145,7 +159,8 @@ namespace UP02.pages
 
                 if (_productId.HasValue)
                 {
-                    product = Core.DB.Products.FirstOrDefault(p => p.ProductID == _productId.Value);
+                    product = Core.DB.Products.FirstOrDefault(
+                        p => p.Id == _productId.Value);
 
                     if (product == null)
                     {
@@ -156,7 +171,6 @@ namespace UP02.pages
                 else
                 {
                     product = new Product();
-                    product.ProductID = GetNextProductId();
                     Core.DB.Products.Add(product);
                 }
 
@@ -164,19 +178,28 @@ namespace UP02.pages
                 product.ProductName = NameTb.Text.Trim();
                 product.Description = DescriptionTb.Text.Trim();
                 product.Price = price;
-                product.Count = count;
+                product.StockQuantity = count;
                 product.Discount = discount;
-                product.CategoryID = (int)CategoryCb.SelectedValue;
-                product.ManufacturerID = (int)ManufacturerCb.SelectedValue;
-                product.SupplierID = (int)SupplierCb.SelectedValue;
+
+                product.CategoryId = (int)CategoryCb.SelectedValue;
+                product.ManufacturerId = (int)ManufacturerCb.SelectedValue;
+                product.SupplierId = (int)SupplierCb.SelectedValue;
 
                 if (!string.IsNullOrWhiteSpace(_selectedPhotoPath))
                 {
-                    if (!Directory.Exists(ResourcesPath)) Directory.CreateDirectory(ResourcesPath);
+                    if (!Directory.Exists(ResourcesPath))
+                    {
+                        Directory.CreateDirectory(ResourcesPath);
+                    }
 
-                    string extension = System.IO.Path.GetExtension(_selectedPhotoPath);
+                    string extension = System.IO.Path.GetExtension(
+                        _selectedPhotoPath);
+
                     string fileName = Guid.NewGuid().ToString() + extension;
-                    string destination = System.IO.Path.Combine(ResourcesPath, fileName);
+
+                    string destination = System.IO.Path.Combine(
+                        ResourcesPath,
+                        fileName);
 
                     using (var source = System.Drawing.Image.FromFile(_selectedPhotoPath))
                     using (var resized = new System.Drawing.Bitmap(source, 300, 200))
@@ -184,12 +207,17 @@ namespace UP02.pages
                         resized.Save(destination);
                     }
 
-                    if (_productId.HasValue && !string.IsNullOrWhiteSpace(product.Photo))
+                    if (_productId.HasValue &&
+                        !string.IsNullOrWhiteSpace(product.Photo))
                     {
-                        string oldPath = System.IO.Path.Combine(ResourcesPath, product.Photo);
+                        string oldPath = System.IO.Path.Combine(
+                            ResourcesPath,
+                            product.Photo);
 
                         if (File.Exists(oldPath))
+                        {
                             File.Delete(oldPath);
+                        }
                     }
 
                     product.Photo = fileName;
@@ -197,13 +225,21 @@ namespace UP02.pages
 
                 Core.DB.SaveChanges();
 
-                MessageBox.Show( "Товар успешно сохранён.", "Готово", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    "Товар успешно сохранён.",
+                    "Готово",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
 
-                NavigationService.GoBack();
+                ReturnToCatalog();
             }
             catch (Exception ex)
             {
-                MessageBox.Show( "Ошибка сохранения товара: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    "Ошибка сохранения товара: " + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -220,47 +256,75 @@ namespace UP02.pages
                 MessageBox.Show("Не удалось открыть каталог.");
             }
         }
+
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                var product = Core.DB.Products.FirstOrDefault(p => p.ProductID == _productId.Value);
+                Product product = Core.DB.Products.FirstOrDefault(
+                    p => p.Id == _productId.Value);
 
                 if (product == null)
-                    return;
-
-                bool hasOrders = Core.DB.OrderItems.Any(item => item.ProductID == product.ProductID);
-
-                if (hasOrders)
                 {
-                    MessageBox.Show( "Нельзя удалить товар, который присутствует в заказах.", "Удаление запрещено", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Товар не найден.");
                     return;
                 }
 
-                if (MessageBox.Show( "Вы действительно хотите удалить товар?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-                    return;
+                bool hasOrders = Core.DB.OrderItems.Any(
+                    item => item.ProductId == product.Id);
 
-                string photoPath = System.IO.Path.Combine(ResourcesPath, product.Photo ?? "");
+                if (hasOrders)
+                {
+                    MessageBox.Show(
+                        "Нельзя удалить товар, который присутствует в заказах.",
+                        "Удаление запрещено",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
+
+                if (MessageBox.Show(
+                    "Вы действительно хотите удалить товар?",
+                    "Подтверждение",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+
+                string photoPath = System.IO.Path.Combine(
+                    ResourcesPath,
+                    product.Photo ?? "");
 
                 Core.DB.Products.Remove(product);
                 Core.DB.SaveChanges();
 
                 if (File.Exists(photoPath))
+                {
                     File.Delete(photoPath);
+                }
 
                 MessageBox.Show("Товар удалён.");
+
                 ReturnToCatalog();
             }
             catch (Exception ex)
             {
-                MessageBox.Show( "Ошибка удаления товара: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    "Ошибка удаления товара: " + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (NavigationService.CanGoBack)
+            if (NavigationService != null && NavigationService.CanGoBack)
+            {
                 NavigationService.GoBack();
+            }
         }
     }
 }

@@ -1,23 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace UP02.pages
 {
-    /// <summary>
-    /// Interaction logic for OrdersPage.xaml
-    /// </summary>
     public partial class OrdersPage : Page
     {
         private bool _isAdmin;
@@ -31,7 +18,7 @@ namespace UP02.pages
             if (Core.CurrentUser != null)
             {
                 roleName = Core.DB.Roles
-                    .FirstOrDefault(r => r.RoleID == Core.CurrentUser.RoleID)
+                    .FirstOrDefault(r => r.Id == Core.CurrentUser.RoleId)
                     ?.RoleName ?? "";
             }
 
@@ -50,9 +37,7 @@ namespace UP02.pages
         {
             try
             {
-                var orders = Core.DB.Orders.ToList();
-
-                OrdersListBox.ItemsSource = orders;
+                OrdersListBox.ItemsSource = Core.DB.Orders.ToList();
             }
             catch (Exception ex)
             {
@@ -67,7 +52,9 @@ namespace UP02.pages
         private void AddOrderButton_Click(object sender, RoutedEventArgs e)
         {
             if (_isAdmin)
-                NavigationService.Navigate(new OrderEditPage());
+            {
+                NavigationService?.Navigate(new OrderEditPage());
+            }
         }
 
         private void OrdersListBox_SelectionChanged(
@@ -75,19 +62,30 @@ namespace UP02.pages
             SelectionChangedEventArgs e)
         {
             if (!_isAdmin || OrdersListBox.SelectedItem == null)
+            {
                 return;
+            }
 
-            dynamic selected = OrdersListBox.SelectedItem;
-            int purchaseId = selected.OrderID;
+            Order selected = OrdersListBox.SelectedItem as Order;
+
+            if (selected == null)
+            {
+                return;
+            }
+
+            int orderId = selected.Id;
 
             OrdersListBox.SelectedItem = null;
-            NavigationService.Navigate(new OrderEditPage(purchaseId));
+
+            NavigationService?.Navigate(new OrderEditPage(orderId));
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (NavigationService.CanGoBack)
+            if (NavigationService != null && NavigationService.CanGoBack)
+            {
                 NavigationService.GoBack();
+            }
         }
     }
 }

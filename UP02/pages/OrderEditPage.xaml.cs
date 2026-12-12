@@ -14,34 +14,39 @@ namespace UP02.pages
         public OrderEditPage()
         {
             InitializeComponent();
+
             LoadComboBoxes();
             LoadProducts();
-            PurchaseIdTb.Text = GetNextPurchaseId().ToString();
+
             OrderDp.SelectedDate = DateTime.Today;
             StatusCb.SelectedIndex = 0;
+
             DeleteButton.Visibility = Visibility.Collapsed;
         }
 
         public OrderEditPage(int orderId)
         {
             InitializeComponent();
+
             _orderId = orderId;
+
             LoadComboBoxes();
             LoadProducts();
             LoadOrder();
+
             PageTitle.Text = "Редактирование заказа";
             DeleteButton.Visibility = Visibility.Visible;
-        }
-
-        private int GetNextPurchaseId()
-        {
-            return Core.DB.Orders.Any() ? Core.DB.Orders.Max(p => p.OrderID) + 1 : 1;
         }
 
         private void LoadComboBoxes()
         {
             UserCb.ItemsSource = Core.DB.Users.ToList();
-            AddressCb.ItemsSource = Core.DB.Addresses.ToList();
+            UserCb.DisplayMemberPath = "FullName";
+            UserCb.SelectedValuePath = "Id";
+
+            AddressCb.ItemsSource = Core.DB.PickUpPoints.ToList();
+            AddressCb.DisplayMemberPath = "Address";
+            AddressCb.SelectedValuePath = "Id";
         }
 
         private void LoadProducts()
@@ -59,7 +64,7 @@ namespace UP02.pages
 
         private void LoadOrder()
         {
-            Order order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId.Value);
+            Order order = Core.DB.Orders.FirstOrDefault(p => p.Id == _orderId.Value);
 
             if (order == null)
             {
@@ -68,20 +73,23 @@ namespace UP02.pages
                 return;
             }
 
-            PurchaseIdTb.Text = order.OrderID.ToString();
-            UserCb.SelectedValue = order.UserID;
-            AddressCb.SelectedValue = order.AddressID;
+            PurchaseIdTb.Text = order.Id.ToString();
+
+            UserCb.SelectedValue = order.UserId;
+            AddressCb.SelectedValue = order.PickUpPointId;
+
             OrderDp.SelectedDate = order.OrderDate;
             DeliveryDp.SelectedDate = order.DeliveryDate;
-            CodeTb.Text = order.Code?.ToString();
+            CodeTb.Text = order.PickupCode.ToString();
 
             var orderItems = Core.DB.OrderItems
-                .Where(p => p.OrderID == _orderId.Value)
+                .Where(p => p.OrderId == _orderId.Value)
                 .ToList();
 
             foreach (OrderItem item in orderItems)
             {
-                OrderProductSelection product = _products.FirstOrDefault(p => p.Product.ProductID == item.ProductID);
+                OrderProductSelection product = _products.FirstOrDefault(
+                    p => p.Product.Id == item.ProductId);
 
                 if (product != null)
                 {
@@ -98,7 +106,11 @@ namespace UP02.pages
             {
                 ComboBoxItem item = StatusCb.Items[i] as ComboBoxItem;
 
-                if (item != null && string.Equals(item.Content.ToString(), status, StringComparison.OrdinalIgnoreCase))
+                if (item != null &&
+                    string.Equals(
+                        item.Content.ToString(),
+                        status,
+                        StringComparison.OrdinalIgnoreCase))
                 {
                     StatusCb.SelectedIndex = i;
                     break;
@@ -110,7 +122,11 @@ namespace UP02.pages
         {
             try
             {
-                if (UserCb.SelectedValue == null || AddressCb.SelectedValue == null || OrderDp.SelectedDate == null || StatusCb.SelectedItem == null)
+                if (UserCb.SelectedValue == null ||
+                    AddressCb.SelectedValue == null ||
+                    OrderDp.SelectedDate == null ||
+                    DeliveryDp.SelectedDate == null ||
+                    StatusCb.SelectedItem == null)
                 {
                     MessageBox.Show("Заполните обязательные поля.");
                     return;
@@ -122,13 +138,14 @@ namespace UP02.pages
                     return;
                 }
 
-                if (DeliveryDp.SelectedDate.HasValue && DeliveryDp.SelectedDate.Value < OrderDp.SelectedDate.Value)
+                if (DeliveryDp.SelectedDate.Value < OrderDp.SelectedDate.Value)
                 {
                     MessageBox.Show("Дата выдачи не может быть раньше даты заказа.");
                     return;
                 }
 
-                List<OrderProductSelection> selectedProducts = _products.Where(p => p.IsSelected).ToList();
+                List<OrderProductSelection> selectedProducts =
+                    _products.Where(p => p.IsSelected).ToList();
 
                 if (selectedProducts.Count == 0)
                 {
@@ -140,7 +157,17 @@ namespace UP02.pages
                 {
                     if (!int.TryParse(item.QuantityText, out int quantity) || quantity <= 0)
                     {
-                        MessageBox.Show("Введите корректное количество для товара " + item.Product.Article + ".");
+                        MessageBox.Show(
+                            "Введите корректное количество для товара " +
+                            item.Product.Article + ".");
+                        return;
+                    }
+
+                    if (quantity > item.Product.StockQuantity)
+                    {
+                        MessageBox.Show(
+                            "Недостаточно товара на складе: " +
+                            item.Product.ProductName + ".");
                         return;
                     }
                 }
@@ -149,7 +176,8 @@ namespace UP02.pages
 
                 if (_orderId.HasValue)
                 {
-                    order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId.Value);
+                    order = Core.DB.Orders.FirstOrDefault(
+                        p => p.Id == _orderId.Value);
 
                     if (order == null)
                     {
@@ -157,7 +185,9 @@ namespace UP02.pages
                         return;
                     }
 
-                    var oldItems = Core.DB.OrderItems.Where(p => p.OrderID == _orderId.Value).ToList();
+                    var oldItems = Core.DB.OrderItems
+                        .Where(p => p.OrderId == _orderId.Value)
+                        .ToList();
 
                     foreach (OrderItem item in oldItems)
                     {
@@ -167,25 +197,26 @@ namespace UP02.pages
                 else
                 {
                     order = new Order();
-                    order.OrderID = GetNextPurchaseId();
                     Core.DB.Orders.Add(order);
                 }
 
-                order.UserID = (int)UserCb.SelectedValue;
-                order.AddressID = (int)AddressCb.SelectedValue;
+                order.UserId = (int)UserCb.SelectedValue;
+                order.PickUpPointId = (int)AddressCb.SelectedValue;
                 order.OrderDate = OrderDp.SelectedDate.Value;
-                order.DeliveryDate = DeliveryDp.SelectedDate;
-                order.Code = code;
+                order.DeliveryDate = DeliveryDp.SelectedDate.Value;
+                order.PickupCode = code;
 
                 ComboBoxItem selectedStatus = StatusCb.SelectedItem as ComboBoxItem;
                 order.Status = selectedStatus?.Content.ToString();
+
+                Core.DB.SaveChanges();
 
                 foreach (OrderProductSelection item in selectedProducts)
                 {
                     Core.DB.OrderItems.Add(new OrderItem
                     {
-                        OrderID = order.OrderID,
-                        ProductID = item.Product.ProductID,
+                        OrderId = order.Id,
+                        ProductId = item.Product.Id,
                         Quantity = int.Parse(item.QuantityText)
                     });
                 }
@@ -193,6 +224,7 @@ namespace UP02.pages
                 Core.DB.SaveChanges();
 
                 MessageBox.Show("Заказ успешно сохранён.");
+
                 ReturnToOrders();
             }
             catch (Exception ex)
@@ -205,7 +237,8 @@ namespace UP02.pages
         {
             try
             {
-                Order order = Core.DB.Orders.FirstOrDefault(p => p.OrderID == _orderId);
+                Order order = Core.DB.Orders.FirstOrDefault(
+                    p => p.Id == _orderId.Value);
 
                 if (order == null)
                 {
@@ -213,14 +246,20 @@ namespace UP02.pages
                     return;
                 }
 
-                MessageBoxResult result = MessageBox.Show("Вы действительно хотите удалить заказ?", "Удаление заказа", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                MessageBoxResult result = MessageBox.Show(
+                    "Вы действительно хотите удалить заказ?",
+                    "Удаление заказа",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
 
                 if (result != MessageBoxResult.Yes)
                 {
                     return;
                 }
 
-                var items = Core.DB.OrderItems.Where(p => p.OrderID == _orderId).ToList();
+                var items = Core.DB.OrderItems
+                    .Where(p => p.OrderId == _orderId.Value)
+                    .ToList();
 
                 foreach (OrderItem item in items)
                 {
@@ -231,6 +270,7 @@ namespace UP02.pages
                 Core.DB.SaveChanges();
 
                 MessageBox.Show("Заказ успешно удалён.");
+
                 ReturnToOrders();
             }
             catch (Exception ex)

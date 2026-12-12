@@ -19,16 +19,16 @@ namespace UP02
             this.OrderItems = new HashSet<OrderItem>();
         }
     
-        public int OrderID { get; set; }
-        public Nullable<System.DateTime> OrderDate { get; set; }
-        public Nullable<System.DateTime> DeliveryDate { get; set; }
-        public int AddressID { get; set; }
-        public int UserID { get; set; }
-        public Nullable<int> Code { get; set; }
+        public int Id { get; set; }
+        public System.DateTime OrderDate { get; set; }
+        public System.DateTime DeliveryDate { get; set; }
+        public int PickUpPointId { get; set; }
+        public int UserId { get; set; }
+        public int PickupCode { get; set; }
         public string Status { get; set; }
     
-        public virtual Address Address { get; set; }
         public virtual ICollection<OrderItem> OrderItems { get; set; }
+        public virtual PickUpPoint PickUpPoint { get; set; }
         public virtual User User { get; set; }
     }
 }
