@@ -121,9 +121,9 @@ namespace UP02.pages
                     return;
                 }
 
-                if (!decimal.TryParse(PriceTb.Text, out decimal price) || price < 0)
+                if (!decimal.TryParse(PriceTb.Text, out decimal price) || price <= 0)
                 {
-                    MessageBox.Show("Цена должна быть неотрицательным числом.");
+                    MessageBox.Show("Цена должна быть неотрицательным числом и 0.");
                     return;
                 }
 
