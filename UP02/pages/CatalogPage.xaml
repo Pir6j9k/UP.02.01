@@ -26,8 +26,8 @@
 
         <StackPanel x:Name="FilterPanel" Grid.Row="1" Orientation="Horizontal">
             <TextBox x:Name="SearchTextBox" Width="280" Height="32" TextChanged="FilterChanged" ToolTip="Поиск по товарам"/>
-            <ComboBox x:Name="ManufacturerComboBox" Width="180" Height="32" SelectionChanged="ManufacturerComboBox_SelectionChanged"/>
-            <ComboBox x:Name="SortComboBox" Width="190" Height="32" SelectionChanged="FilterChanged">
+            <ComboBox x:Name="ManufacturerComboBox" Width="auto" Height="32" SelectionChanged="ManufacturerComboBox_SelectionChanged"/>
+            <ComboBox x:Name="SortComboBox" Width="auto" Height="32" SelectionChanged="FilterChanged">
                 <ComboBoxItem Content="Без сортировки" IsSelected="True"/>
                 <ComboBoxItem Content="Цена по возрастанию"/>
                 <ComboBoxItem Content="Цена по убыванию"/>
